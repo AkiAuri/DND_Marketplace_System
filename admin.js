@@ -231,12 +231,11 @@ class AdminManager {
         const addCityDiv = this.createHierarchyItem('NEW', 'Add New City', 'add-city', () => {
             this.addCity();
         }, false);
-        addCityDiv.innerHTML = `
-            <div class="hierarchy-label add-new-item">
-                <span class="hierarchy-type new-type">+</span>
-                <span class="hierarchy-name">Add New City</span>
-            </div>
-        `;
+
+        // Apply special styling
+        addCityDiv.querySelector('.hierarchy-label').classList.add('add-new-item');
+        addCityDiv.querySelector('.hierarchy-type').classList.add('new-type');
+
         hierarchyContainer.appendChild(addCityDiv);
 
         this.cities.forEach((city, cityIndex) => {
@@ -310,12 +309,11 @@ class AdminManager {
         const addTagDiv = this.createHierarchyItem('NEW', 'Add New Tag', 'add-tag', () => {
             this.addTag();
         }, false);
-        addTagDiv.innerHTML = `
-            <div class="hierarchy-label add-new-item">
-                <span class="hierarchy-type new-type">+</span>
-                <span class="hierarchy-name">Add New Tag</span>
-            </div>
-        `;
+
+        // Apply special styling
+        addTagDiv.querySelector('.hierarchy-label').classList.add('add-new-item');
+        addTagDiv.querySelector('.hierarchy-type').classList.add('new-type');
+
         tagsContainer.appendChild(addTagDiv);
 
         // Add existing tags with + buttons for editing
@@ -344,6 +342,7 @@ class AdminManager {
         });
     }
 
+    // FIXED: Updated createHierarchyItem method to handle special cases
     createHierarchyItem(type, name, id, onClick, showAddButton = true) {
         const div = document.createElement('div');
         div.className = 'hierarchy-item';
@@ -359,14 +358,20 @@ class AdminManager {
             </div>
         `;
 
-        div.querySelector('.hierarchy-label').addEventListener('click', onClick);
+        // Always add the onClick handler to the label
+        const label = div.querySelector('.hierarchy-label');
+        if (onClick) {
+            label.addEventListener('click', onClick);
+        }
 
         if (showAddButton) {
             const addBtn = div.querySelector('.hierarchy-add');
-            addBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                this.handleAddClick(type, id);
-            });
+            if (addBtn) {
+                addBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.handleAddClick(type, id);
+                });
+            }
         }
 
         return div;
@@ -683,13 +688,13 @@ class AdminManager {
                     window.render();
                 }
 
-                alert(` Changes saved successfully!\n\nTimestamp: ${result.timestamp}\nBackup created: ${result.backup_created}`);
+                alert(`✅ Changes saved successfully!\n\nTimestamp: ${result.timestamp}\nBackup created: ${result.backup_created}`);
             } else {
                 throw new Error(result.message);
             }
         } catch (error) {
             console.error('Error saving changes:', error);
-            alert(` Failed to save changes:\n\n${error.message}\n\nPlease try again or check the console for details.`);
+            alert(`❌ Failed to save changes:\n\n${error.message}\n\nPlease try again or check the console for details.`);
         } finally {
             // Reset button state
             const saveButton = document.getElementById('saveChanges');
