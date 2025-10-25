@@ -93,11 +93,6 @@ const state = {
     categoryCollapsed: {}, // key: cityIndex:areaIndex:companyIndex:categoryIndex -> boolean
 };
 
-// Make variables global for admin access
-window.cities = cities;
-window.tags = tags;
-window.buildCategoryFilter = buildCategoryFilter;
-window.render = render;
 
 // PBKDF2 implementation
 async function pbkdf2(password, salt, iterations, keyLen) {
@@ -975,3 +970,9 @@ loadBtn.addEventListener('click', () => {
 // Init
 setStartTotalBadge();
 loadData();
+
+// Make variables global for admin access
+window.cities = cities;
+window.tags = tags;
+window.buildCategoryFilter = buildCategoryFilter;
+window.render = render;

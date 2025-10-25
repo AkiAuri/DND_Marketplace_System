@@ -82,16 +82,38 @@
     <div id="itemsContainer"></div>
 
     <p class="footer-note">
-        Notes:
-        - Currency: 1 pp = 10 gp = 100 sp = 1000 cp; 1 gp = 100 cp; 1 sp = 10 cp.
-        - Search supports multiple terms (all must match) or "exact phrases" in quotes.
-        - Covert Listening Device market fee is per device (2 gp + 3 sp each).
-        - Thieves' Tools (Lockpick Set) is 25 gp.
-        - Contractor rate excludes additional expenses.
+        Notes: <br>
+        - Currency: 1 pp = 10 gp = 100 sp = 1000 cp; 1 gp = 100 cp; 1 sp = 10 cp. <br>
+        - Search supports multiple terms (all must match) or "exact phrases" in quotes. <br>
+        - Covert Listening Device market fee is per device (2 gp + 3 sp each). <br>
+        - Thieves' Tools (Lockpick Set) is 25 gp. <br>
+        - Contractor rate excludes additional expenses. <br>
     </p>
 </div>
 
-<!-- Replace the admin panel modal content with this -->
+<!-- Admin Login Modal -->
+<div id="adminLoginModal" class="modal">
+    <div class="modal-content admin-modal">
+        <div class="modal-header">
+            <h2>Admin Login</h2>
+            <button class="modal-close" id="closeAdminLogin">&times;</button>
+        </div>
+        <div class="admin-login-container">
+            <form id="adminLoginForm">
+                <div class="field">
+                    <label for="adminPassword">Password</label>
+                    <input id="adminPassword" type="password" placeholder="Enter admin password" required />
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="receipt-btn">Login</button>
+                    <button type="button" id="cancelAdminLogin" class="ghost">Cancel</button>
+                </div>
+                <div id="adminLoginError" class="error-message"></div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <div id="adminPanelModal" class="modal">
     <div class="modal-content admin-modal">
         <div class="modal-header">
@@ -100,23 +122,16 @@
         </div>
         <div class="admin-panel-container">
             <div class="admin-tabs">
-                <button class="admin-tab active" data-tab="data">Manage Data</button>
-                <button class="admin-tab" data-tab="tags">Manage Tags</button>
+                <button class="admin-tab active" data-tab="data">Data Navigation</button>
+                <button class="admin-tab" data-tab="tags">Tags Navigation</button>
             </div>
 
             <div id="dataTab" class="admin-tab-content active">
-                <h3>Data Management</h3>
-                <div class="admin-actions">
-                    <button id="addCity" class="admin-action-btn">Add City</button>
-                    <button id="addArea" class="admin-action-btn" disabled>Add Area</button>
-                    <button id="addCompany" class="admin-action-btn" disabled>Add Company</button>
-                    <button id="addCategory" class="admin-action-btn" disabled>Add Category</button>
-                    <button id="addItem" class="admin-action-btn" disabled>Add Item</button>
-                </div>
+                <h3>Data Navigation</h3>
 
-                <!-- Hierarchy Navigation -->
+                <!-- Data Hierarchy Navigation -->
                 <div class="hierarchy-section">
-                    <h4>Navigation:</h4>
+                    <h4>Navigate Structure:</h4>
                     <div id="hierarchyContainer" class="hierarchy-container">
                         <!-- Hierarchy will be populated here -->
                     </div>
@@ -124,7 +139,7 @@
 
                 <!-- Data Structure Display -->
                 <div class="data-section">
-                    <h4>Data Structure:</h4>
+                    <h4>Raw Data Structure:</h4>
                     <div id="dataStructure" class="data-display">
                         <!-- Data structure will be populated here -->
                     </div>
@@ -132,12 +147,22 @@
             </div>
 
             <div id="tagsTab" class="admin-tab-content">
-                <h3>Tags Management</h3>
-                <div class="admin-actions">
-                    <button id="addTag" class="admin-action-btn">Add Tag</button>
+                <h3>Tags Navigation</h3>
+
+                <!-- Tags Hierarchy Navigation -->
+                <div class="hierarchy-section">
+                    <h4>Available Tags:</h4>
+                    <div id="tagsHierarchyContainer" class="hierarchy-container">
+                        <!-- Tags hierarchy will be populated here -->
+                    </div>
                 </div>
-                <div id="adminTagsList" class="data-display">
-                    <!-- Tags list will be populated here -->
+
+                <!-- Raw Tags Display -->
+                <div class="data-section">
+                    <h4>Raw Tags Data:</h4>
+                    <div id="adminTagsList" class="data-display">
+                        <!-- Tags list will be populated here -->
+                    </div>
                 </div>
             </div>
         </div>

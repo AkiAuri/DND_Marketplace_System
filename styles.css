@@ -1,3 +1,4 @@
+/* ===== CSS VARIABLES ===== */
 :root {
     --bg: #0b0f14;
     --panel: #121821;
@@ -13,6 +14,7 @@
     --chip: #1a2432;
 }
 
+/* ===== BASE STYLES ===== */
 html, body {
     background: var(--bg);
     color: var(--text);
@@ -27,6 +29,44 @@ html, body {
     padding: 24px;
 }
 
+h1 {
+    font-size: 1.6rem;
+    margin: 0;
+}
+
+.subtle {
+    color: var(--muted);
+    margin: 0 0 16px;
+}
+
+.right {
+    text-align: right;
+}
+
+.danger {
+    color: var(--bad);
+}
+
+.success {
+    color: var(--good);
+}
+
+.warnText {
+    color: var(--warn);
+}
+
+.footer-note {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 8px;
+}
+
+.note {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* ===== HEADER ===== */
 .header {
     display: flex;
     justify-content: space-between;
@@ -49,38 +89,7 @@ html, body {
     background: linear-gradient(180deg, #5a6578, #3d4758);
 }
 
-h1 {
-    font-size: 1.6rem;
-    margin: 0;
-}
-
-.subtle {
-    color: var(--muted);
-    margin: 0 0 16px;
-}
-
-.panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px;
-    margin: 16px 0 24px;
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.03) inset, 0 12px 24px rgba(0,0,0,0.24);
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 12px;
-    align-items: end;
-}
-
-.grid > .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
+/* ===== FORM ELEMENTS ===== */
 .field {
     display: flex;
     flex-direction: column;
@@ -118,6 +127,7 @@ input:focus, select:focus, button:focus {
     box-shadow: 0 0 0 3px rgba(123,195,255,0.15);
 }
 
+/* ===== BUTTONS ===== */
 button {
     background: linear-gradient(180deg, #1a2636, #142030);
     border: 1px solid #203049;
@@ -149,6 +159,30 @@ button.receipt-btn:hover {
     flex-wrap: wrap;
 }
 
+/* ===== PANELS & LAYOUT ===== */
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0 24px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.03) inset, 0 12px 24px rgba(0,0,0,0.24);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 12px;
+    align-items: end;
+}
+
+.grid > .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* ===== TOTALS SECTION ===== */
 .totals {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -188,10 +222,19 @@ button.receipt-btn:hover {
     color: var(--accent);
 }
 
-.coin.negative strong { color: var(--bad); }
-.coin.good strong { color: var(--good); }
-.coin.warn strong { color: var(--warn); }
+.coin.negative strong {
+    color: var(--bad);
+}
 
+.coin.good strong {
+    color: var(--good);
+}
+
+.coin.warn strong {
+    color: var(--warn);
+}
+
+/* ===== BADGES ===== */
 .badge {
     display: inline-flex;
     align-items: center;
@@ -218,7 +261,7 @@ button.receipt-btn:hover {
     box-shadow: 0 3px 6px rgba(0,0,0,0.3);
 }
 
-/* Modal styles */
+/* ===== MODALS ===== */
 .modal {
     display: none;
     position: fixed;
@@ -287,6 +330,17 @@ button.receipt-btn:hover {
     color: var(--text);
 }
 
+.modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    background: rgba(0,0,0,0.2);
+    border-radius: 0 0 12px 12px;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+/* ===== ADMIN PANEL ===== */
 .admin-login-container {
     padding: 24px;
 }
@@ -356,6 +410,173 @@ button.receipt-btn:hover {
     background: linear-gradient(180deg, #3d4758, #2a303c);
 }
 
+.admin-action-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.admin-action-btn:disabled:hover {
+    background: linear-gradient(180deg, #2d3748, #1a202c);
+}
+
+.error-message {
+    color: var(--bad);
+    font-size: 0.9rem;
+    margin-top: 8px;
+    text-align: center;
+}
+
+/* ===== HIERARCHY NAVIGATION ===== */
+.hierarchy-section {
+    margin: 20px 0;
+}
+
+.hierarchy-container {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.hierarchy-item {
+    margin: 4px 0;
+    border-left: 2px solid #4a90e2;
+    position: relative;
+}
+
+.hierarchy-item.selected .hierarchy-label {
+    background: rgba(74, 144, 226, 0.2);
+    border-color: #4a90e2;
+}
+
+.hierarchy-label {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.hierarchy-label:hover {
+    background: rgba(255,255,255,0.05);
+}
+
+.hierarchy-type {
+    background: #4a90e2;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    margin-right: 8px;
+    min-width: 60px;
+    text-align: center;
+}
+
+.hierarchy-name {
+    flex: 1;
+    color: var(--text);
+    font-weight: 500;
+}
+
+.hierarchy-add {
+    background: #4a90e2;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    margin-left: 8px;
+    transition: background 0.2s ease;
+}
+
+.hierarchy-add:hover {
+    background: #357abd;
+}
+
+.hierarchy-content {
+    margin-left: 20px;
+    border-left: 1px solid #333;
+    padding-left: 16px;
+    transition: max-height 0.3s ease;
+    overflow: hidden;
+}
+
+.hierarchy-item.collapsed .hierarchy-content {
+    max-height: 0;
+}
+
+/* ===== ADMIN NEW ITEM STYLES ===== */
+.add-new-item {
+    background: rgba(76, 175, 80, 0.1) !important;
+    border: 1px solid #4caf50 !important;
+}
+
+.add-new-item:hover {
+    background: rgba(76, 175, 80, 0.2) !important;
+}
+
+.new-type {
+    background: #4caf50 !important;
+    font-size: 1rem !important;
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 50% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* ===== TAG ADMIN STYLES ===== */
+.tag-description {
+    padding: 4px 12px 8px 44px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-style: italic;
+}
+
+.hierarchy-item[data-id^="tag-"] {
+    border-left-color: #ff6b6b !important;
+}
+
+.hierarchy-item[data-id^="tag-"] .hierarchy-type {
+    background: #ff6b6b !important;
+}
+
+/* ===== DATA DISPLAY ===== */
+.data-section {
+    margin: 20px 0;
+}
+
+.data-display {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    max-height: 400px;
+    overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.data-display pre {
+    margin: 0;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
 .data-tree {
     background: rgba(0,0,0,0.2);
     border: 1px solid var(--border);
@@ -374,13 +595,132 @@ button.receipt-btn:hover {
     overflow-y: auto;
 }
 
-.error-message {
-    color: var(--bad);
-    font-size: 0.9rem;
-    margin-top: 8px;
-    text-align: center;
+/* ===== STATUS INDICATOR ===== */
+.backend-status {
+    margin: 16px 0;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--border);
 }
 
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.status-indicator.online .status-dot {
+    background: var(--good);
+    box-shadow: 0 0 8px rgba(30, 194, 139, 0.5);
+}
+
+.status-indicator.offline .status-dot {
+    background: var(--bad);
+    box-shadow: 0 0 8px rgba(255, 107, 107, 0.5);
+}
+
+.status-text {
+    flex: 1;
+    font-size: 0.9rem;
+    color: var(--text);
+}
+
+.status-indicator.offline .status-text {
+    color: var(--warn);
+}
+
+.restore-btn {
+    background: linear-gradient(180deg, #ff6b6b, #e85555) !important;
+    border: 1px solid #ff6b6b !important;
+    color: white !important;
+    padding: 6px 12px !important;
+    font-size: 0.8rem !important;
+}
+
+.restore-btn:hover {
+    background: linear-gradient(180deg, #ff8080, #ff6b6b) !important;
+}
+
+/* ===== BACKUP RESTORE ===== */
+.backup-warning {
+    background: rgba(255, 204, 102, 0.1);
+    border: 1px solid var(--warn);
+    border-radius: 6px;
+    padding: 12px;
+    color: var(--warn);
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.backup-warning strong {
+    color: var(--warn);
+}
+
+#backupSelect {
+    width: 100%;
+    background: #0c1118;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+}
+
+#backupSelect:focus {
+    border-color: var(--focus);
+    outline: none;
+}
+
+/* ===== FORMS ===== */
+.item-form {
+    max-width: 100%;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    background: #0c1118;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    border-color: var(--focus);
+    outline: none;
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+/* ===== RECEIPT STYLES ===== */
 .receipt-container {
     flex: 1;
     overflow-y: auto;
@@ -501,17 +841,7 @@ button.receipt-btn:hover {
     margin-top: 12px;
 }
 
-.modal-footer {
-    padding: 16px 24px;
-    border-top: 1px solid var(--border);
-    background: rgba(0,0,0,0.2);
-    border-radius: 0 0 12px 12px;
-    display: flex;
-    gap: 12px;
-    justify-content: flex-end;
-}
-
-/* City/Area/Company hierarchy styling */
+/* ===== HIERARCHY CONTAINERS ===== */
 .city-container {
     margin: 32px 0 16px;
     background: linear-gradient(135deg, #2d3748, #1a202c);
@@ -572,7 +902,6 @@ button.receipt-btn:hover {
     text-shadow: 0 1px 2px rgba(0,0,0,0.5);
 }
 
-/* Company container styling */
 .company-container {
     margin: 16px 0;
     background: linear-gradient(135deg, #1a2636, #142030);
@@ -625,162 +954,7 @@ button.receipt-btn:hover {
     opacity: 0;
 }
 
-.hierarchy-section {
-    margin: 20px 0;
-}
-
-.hierarchy-container {
-    background: rgba(0,0,0,0.3);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px;
-    max-height: 300px;
-    overflow-y: auto;
-}
-
-.hierarchy-item {
-    margin: 4px 0;
-    border-left: 2px solid #4a90e2;
-    position: relative;
-}
-
-.hierarchy-item.selected .hierarchy-label {
-    background: rgba(74, 144, 226, 0.2);
-    border-color: #4a90e2;
-}
-
-.hierarchy-label {
-    display: flex;
-    align-items: center;
-    padding: 8px 12px;
-    cursor: pointer;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    transition: all 0.2s ease;
-}
-
-.hierarchy-label:hover {
-    background: rgba(255,255,255,0.05);
-}
-
-.hierarchy-type {
-    background: #4a90e2;
-    color: white;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-size: 0.75rem;
-    font-weight: bold;
-    margin-right: 8px;
-    min-width: 60px;
-    text-align: center;
-}
-
-.hierarchy-name {
-    flex: 1;
-    color: var(--text);
-    font-weight: 500;
-}
-
-.hierarchy-add {
-    background: #4a90e2;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: bold;
-    margin-left: 8px;
-    transition: background 0.2s ease;
-}
-
-.hierarchy-add:hover {
-    background: #357abd;
-}
-
-.hierarchy-content {
-    margin-left: 20px;
-    border-left: 1px solid #333;
-    padding-left: 16px;
-}
-
-.data-section {
-    margin: 20px 0;
-}
-
-.data-display {
-    background: rgba(0,0,0,0.4);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 16px;
-    max-height: 400px;
-    overflow-y: auto;
-    font-family: 'Courier New', monospace;
-    font-size: 0.85rem;
-    line-height: 1.4;
-}
-
-.data-display pre {
-    margin: 0;
-    color: var(--text);
-    white-space: pre-wrap;
-    word-wrap: break-word;
-}
-
-.item-form {
-    max-width: 100%;
-}
-
-.form-group {
-    margin-bottom: 16px;
-}
-
-.form-group label {
-    display: block;
-    margin-bottom: 4px;
-    color: var(--muted);
-    font-size: 0.9rem;
-}
-
-.form-group input,
-.form-group textarea {
-    width: 100%;
-    background: #0c1118;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 12px;
-    font-size: 0.9rem;
-    box-sizing: border-box;
-}
-
-.form-group input:focus,
-.form-group textarea:focus {
-    border-color: var(--focus);
-    outline: none;
-}
-
-.form-actions {
-    display: flex;
-    gap: 12px;
-    justify-content: flex-end;
-    margin-top: 20px;
-}
-
-.admin-action-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.admin-action-btn:disabled:hover {
-    background: linear-gradient(180deg, #2d3748, #1a202c);
-}
-
-/* Category styling within companies */
+/* ===== CATEGORY STYLES ===== */
 .category {
     margin: 0;
     display: flex;
@@ -841,6 +1015,7 @@ button.receipt-btn:hover {
     opacity: 0;
 }
 
+/* ===== TABLE STYLES ===== */
 table {
     width: 100%;
     border-collapse: collapse;
@@ -875,7 +1050,6 @@ tbody tr:nth-child(odd) {
     background: var(--table-stripe);
 }
 
-/* Enhanced footer styling for category totals */
 tfoot {
     background: linear-gradient(135deg, #0f141c, #121821);
     border-top: 2px solid var(--border);
@@ -901,18 +1075,12 @@ tfoot .catTotal {
     text-shadow: 0 1px 2px rgba(0,0,0,0.3);
 }
 
-.right { text-align: right; }
-
 .qty input {
     width: 90px;
     text-align: right;
 }
 
-.note {
-    color: var(--muted);
-    font-size: 0.9rem;
-}
-
+/* ===== MISC ELEMENTS ===== */
 .search-row {
     display: flex;
     gap: 10px;
@@ -930,17 +1098,7 @@ tfoot .catTotal {
     font-size: 0.85rem;
 }
 
-.footer-note {
-    color: var(--muted);
-    font-size: 0.9rem;
-    margin-top: 8px;
-}
-
-.danger { color: var(--bad); }
-.success { color: var(--good); }
-.warnText { color: var(--warn); }
-
-/* Tags styling */
+/* ===== TAGS ===== */
 .tags {
     display: flex;
     gap: 4px;
@@ -976,18 +1134,28 @@ tfoot .catTotal {
 .tag.smallware { background: rgba(95, 179, 255, 0.15); color: #7bc3ff; border-color: rgba(95, 179, 255, 0.3); }
 .tag.sanitation { background: rgba(30, 194, 139, 0.15); color: #1ec28b; border-color: rgba(30, 194, 139, 0.3); }
 
+/* ===== RESPONSIVE STYLES ===== */
 @media (max-width: 900px) {
     .grid {
         grid-template-columns: repeat(6, 1fr);
     }
+
     .totals {
         grid-template-columns: 1fr;
     }
-    .qty input { width: 72px; }
-    thead th:nth-child(2) { display: none; }
-    tbody td:nth-child(2) { display: none; }
 
-    /* Better badges */
+    .qty input {
+        width: 72px;
+    }
+
+    thead th:nth-child(2) {
+        display: none;
+    }
+
+    tbody td:nth-child(2) {
+        display: none;
+    }
+
     .badge {
         font-size: 0.85rem;
         padding: 5px 10px;
@@ -1012,7 +1180,6 @@ tfoot .catTotal {
         font-size: 1rem;
     }
 
-    /* Footer adjustments */
     tfoot td {
         padding: 12px 8px;
         font-size: 0.9rem;
@@ -1022,7 +1189,6 @@ tfoot .catTotal {
         font-size: 1rem;
     }
 
-    /* Modal responsive */
     .modal-content {
         width: 95%;
         margin: 1% auto;
@@ -1064,7 +1230,6 @@ tfoot .catTotal {
         font-size: 1.1rem;
     }
 
-    /* More compact footer on very small screens */
     tfoot td {
         padding: 10px 6px;
         font-size: 0.85rem;
@@ -1087,7 +1252,7 @@ tfoot .catTotal {
     }
 }
 
-/* Print styles for receipts */
+/* ===== PRINT STYLES ===== */
 @media print {
     .modal {
         display: block !important;
