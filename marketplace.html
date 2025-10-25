@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Foundry Marketplace</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+    <h1>Dollistan Co.</h1>
+    <p class="subtle">Enter a quantity for any line item. Totals auto-update and deduct from your starting coins.</p>
+
+    <div class="panel">
+        <div class="grid">
+            <div class="field" style="grid-column: span 12;">
+                <label>Starting funds (PP/GP/SP/CP)</label>
+                <div class="coins">
+                    <label class="coin"><span>PP</span> <input id="startPP" type="number" min="0" step="1" value="100" style="width:90px;margin-left:6px;text-align:right;"></label>
+                    <label class="coin"><span>GP</span> <input id="startGP" type="number" min="0" step="1" value="0" style="width:90px;margin-left:6px;text-align:right;"></label>
+                    <label class="coin"><span>SP</span> <input id="startSP" type="number" min="0" step="1" value="0" style="width:90px;margin-left:6px;text-align:right;"></label>
+                    <label class="coin"><span>CP</span> <input id="startCP" type="number" min="0" step="1" value="0" style="width:90px;margin-left:6px;text-align:right;"></label>
+                    <span class="badge large" id="startTotalCp">= 100,000 cp</span>
+                </div>
+            </div>
+
+            <div class="field" style="grid-column: span 4;">
+                <label for="customerName">Customer Name</label>
+                <input id="customerName" type="text" placeholder="Enter customer name" value="AkiAuri" />
+            </div>
+            <div class="field" style="grid-column: span 4;">
+                <label for="search">Search items</label>
+                <input id="search" type="search" placeholder='Try: "Test C", weapon tool, or "exact phrase"' />
+            </div>
+            <div class="field" style="grid-column: span 4;">
+                <label for="categoryFilter">Category</label>
+                <select id="categoryFilter">
+                    <option value="">All categories</option>
+                </select>
+            </div>
+
+            <div class="field" style="grid-column: span 12;">
+                <div class="btn-row">
+                    <button id="clearQty">Clear all quantities</button>
+                    <button id="resetAll" class="ghost">Reset to defaults</button>
+                    <button id="generateReceipt" class="receipt-btn">Generate Receipt</button>
+                    <button id="save" class="ghost">Save (local)</button>
+                    <button id="load" class="ghost">Load (local)</button>
+                </div>
+                <div class="footer-note">Local save stores your quantities and starting funds in this browser only.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel totals">
+        <div class="total-card">
+            <h3>Total spent</h3>
+            <div class="coins">
+                <div class="coin"><strong id="spentPP">0</strong> pp</div>
+                <div class="coin"><strong id="spentGP">0</strong> gp</div>
+                <div class="coin"><strong id="spentSP">0</strong> sp</div>
+                <div class="coin"><strong id="spentCP">0</strong> cp</div>
+                <span class="badge large" id="spentCpExact">0 cp</span>
+            </div>
+        </div>
+        <div class="total-card">
+            <h3>Remaining</h3>
+            <div class="coins">
+                <div class="coin" id="remainPPChip"><strong id="remainPP">100</strong> pp</div>
+                <div class="coin" id="remainGPChip"><strong id="remainGP">0</strong> gp</div>
+                <div class="coin" id="remainSPChip"><strong id="remainSP">0</strong> sp</div>
+                <div class="coin" id="remainCPChip"><strong id="remainCP">0</strong> cp</div>
+                <span class="badge large" id="remainCpExact">100,000 cp</span>
+            </div>
+            <div id="balanceMsg" class="footer-note"></div>
+        </div>
+    </div>
+
+    <div id="itemsContainer"></div>
+
+    <p class="footer-note">
+        Notes:
+        - Currency: 1 pp = 10 gp = 100 sp = 1000 cp; 1 gp = 100 cp; 1 sp = 10 cp.
+        - Search supports multiple terms (all must match) or "exact phrases" in quotes.
+        - Covert Listening Device market fee is per device (2 gp + 3 sp each).
+        - Thieves' Tools (Lockpick Set) is 25 gp.
+        - Contractor rate excludes additional expenses.
+    </p>
+</div>
+
+<!-- Receipt Modal -->
+<div id="receiptModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Purchase Receipt</h2>
+            <button class="modal-close" id="closeReceipt">&times;</button>
+        </div>
+        <div class="receipt-container">
+            <div class="receipt" id="receiptContent">
+                <!-- Receipt content will be generated here -->
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="printReceipt" class="receipt-btn">Print Receipt</button>
+            <button id="copyReceipt" class="ghost">Copy to Clipboard</button>
+            <button id="closeReceiptBtn" class="ghost">Close</button>
+        </div>
+    </div>
+</div>
+
+<template id="tableTemplate">
+    <div class="category">
+        <h2></h2>
+        <span class="badge"></span>
+    </div>
+    <table>
+        <thead>
+        <tr>
+            <th style="width: 28%;">Item</th>
+            <th style="width: 22%;">Unit price (as given)</th>
+            <th class="right" style="width: 12%;">Unit (cp)</th>
+            <th style="width: 24%;">Notes</th>
+            <th class="right" style="width: 14%;">Subtotal (cp)</th>
+            <th class="right qty" style="width: 10%;">Qty</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+        <tr>
+            <td colspan="4" class="right"><strong>Category total (cp)</strong></td>
+            <td class="right"><strong class="catTotal">0</strong></td>
+            <td></td>
+        </tr>
+        </tfoot>
+    </table>
+</template>
+
+<script src="script.js"></script>
+</body>
+</html>

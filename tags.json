@@ -1,0 +1,62 @@
+{
+  "weapon": {
+    "label": "Weapon",
+    "description": "Combat and self-defense equipment"
+  },
+  "surveillance": {
+    "label": "Surveillance",
+    "description": "Monitoring and intelligence gathering devices"
+  },
+  "consumable": {
+    "label": "Consumable",
+    "description": "Single-use or depleting items"
+  },
+  "tool": {
+    "label": "Tool",
+    "description": "Reusable utility equipment"
+  },
+  "chemical": {
+    "label": "Chemical",
+    "description": "Raw materials and compounds"
+  },
+  "upgrade": {
+    "label": "Upgrade",
+    "description": "Equipment modifications and enhancements"
+  },
+  "service": {
+    "label": "Service",
+    "description": "Professional labor and expertise"
+  },
+  "educational": {
+    "label": "Educational",
+    "description": "Learning materials and skill development"
+  },
+  "oven": {
+    "label": "Oven",
+    "description": "Heating and baking equipment"
+  },
+  "mixer": {
+    "label": "Mixer",
+    "description": "Mixing and blending equipment"
+  },
+  "storage": {
+    "label": "Storage",
+    "description": "Preservation and display equipment"
+  },
+  "furniture": {
+    "label": "Furniture",
+    "description": "Work surfaces and structural equipment"
+  },
+  "processing": {
+    "label": "Processing",
+    "description": "Food preparation and finishing tools"
+  },
+  "smallware": {
+    "label": "Smallware",
+    "description": "Small tools and accessories"
+  },
+  "sanitation": {
+    "label": "Sanitation",
+    "description": "Cleaning and hygiene equipment"
+  }
+}
