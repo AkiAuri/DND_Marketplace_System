@@ -688,13 +688,13 @@ class AdminManager {
                     window.render();
                 }
 
-                alert(`✅ Changes saved successfully!\n\nTimestamp: ${result.timestamp}\nBackup created: ${result.backup_created}`);
+                alert(` Changes saved successfully!\n\nTimestamp: ${result.timestamp}\nBackup created: ${result.backup_created}`);
             } else {
                 throw new Error(result.message);
             }
         } catch (error) {
             console.error('Error saving changes:', error);
-            alert(`❌ Failed to save changes:\n\n${error.message}\n\nPlease try again or check the console for details.`);
+            alert(` Failed to save changes:\n\n${error.message}\n\nPlease try again or check the console for details.`);
         } finally {
             // Reset button state
             const saveButton = document.getElementById('saveChanges');
