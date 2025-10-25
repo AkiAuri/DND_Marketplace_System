@@ -18,9 +18,14 @@ const coinsToCp = (coins) =>
     (Number(coins.sp||0)*COIN_TO_CP.sp) +
     (Number(coins.cp||0)|0);
 
+// password510
+const ADMIN_PASSWORD_HASH = "6e7f5ff850d1816bb655c320b864d8e04095216f7d4b895dfa994eebc96aeb98";
+const ADMIN_SALT = "dollistan";
+
 // Data - loaded from JSON files
-let companies = [];
+let cities = [];
 let tags = {};
+let isAdminLoggedIn = false;
 
 // DOM refs
 const startPP = document.getElementById('startPP');
@@ -55,6 +60,17 @@ const resetAll = document.getElementById('resetAll');
 const saveBtn = document.getElementById('save');
 const loadBtn = document.getElementById('load');
 
+// Admin elements
+const adminBtn = document.getElementById('adminBtn');
+const adminLoginModal = document.getElementById('adminLoginModal');
+const adminPanelModal = document.getElementById('adminPanelModal');
+const closeAdminLogin = document.getElementById('closeAdminLogin');
+const closeAdminPanel = document.getElementById('closeAdminPanel');
+const adminLoginForm = document.getElementById('adminLoginForm');
+const adminPassword = document.getElementById('adminPassword');
+const adminLoginError = document.getElementById('adminLoginError');
+const cancelAdminLogin = document.getElementById('cancelAdminLogin');
+
 // Receipt elements
 const generateReceiptBtn = document.getElementById('generateReceipt');
 const receiptModal = document.getElementById('receiptModal');
@@ -71,9 +87,58 @@ const tableTemplate = document.getElementById('tableTemplate');
 const state = {
     qty: {}, // key: itemId -> quantity
     categoryTotals: {}, // key: category -> cp
-    companyCollapsed: {}, // key: companyIndex -> boolean
-    categoryCollapsed: {}, // key: companyIndex:categoryIndex -> boolean
+    cityCollapsed: {}, // key: cityIndex -> boolean
+    areaCollapsed: {}, // key: cityIndex:areaIndex -> boolean
+    companyCollapsed: {}, // key: cityIndex:areaIndex:companyIndex -> boolean
+    categoryCollapsed: {}, // key: cityIndex:areaIndex:companyIndex:categoryIndex -> boolean
 };
+
+// Make variables global for admin access
+window.cities = cities;
+window.tags = tags;
+window.buildCategoryFilter = buildCategoryFilter;
+window.render = render;
+
+// PBKDF2 implementation
+async function pbkdf2(password, salt, iterations, keyLen) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(password);
+    const saltBytes = encoder.encode(salt);
+
+    const key = await crypto.subtle.importKey(
+        'raw',
+        data,
+        { name: 'PBKDF2' },
+        false,
+        ['deriveBits']
+    );
+
+    const bits = await crypto.subtle.deriveBits(
+        {
+            name: 'PBKDF2',
+            salt: saltBytes,
+            iterations: iterations,
+            hash: 'SHA-256'
+        },
+        key,
+        keyLen * 8
+    );
+
+    return Array.from(new Uint8Array(bits))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+}
+
+// Admin authentication
+async function verifyAdminPassword(password) {
+    try {
+        const hash = await pbkdf2(password, ADMIN_SALT, 5000, 32);
+        return hash === ADMIN_PASSWORD_HASH;
+    } catch (error) {
+        console.error('Password verification error:', error);
+        return false;
+    }
+}
 
 // Utilities
 const fmtCp = (cp) => cp.toLocaleString(undefined);
@@ -160,7 +225,9 @@ const generateReceipt = () => {
         const qty = Math.max(0, Math.floor(Number(row.qtyInput.value || 0)));
         if (qty > 0) {
             const subtotal = qty * row.unitCp;
-            const company = companies[row.companyIndex];
+            const city = cities[row.cityIndex];
+            const area = city.areas[row.areaIndex];
+            const company = area.companies[row.companyIndex];
             const category = company.subcategories[row.subcatIndex];
 
             if (!companyTotals[company.company]) {
@@ -171,7 +238,7 @@ const generateReceipt = () => {
             companyTotals[company.company].items.push({
                 name: row.name,
                 category: category.category,
-                unitLabel: companies[row.companyIndex].subcategories[row.subcatIndex].rows[row.rowIndex].unitLabel,
+                unitLabel: category.rows[row.rowIndex].unitLabel,
                 unitCp: row.unitCp,
                 qty: qty,
                 subtotal: subtotal,
@@ -182,7 +249,7 @@ const generateReceipt = () => {
                 company: company.company,
                 category: category.category,
                 name: row.name,
-                unitLabel: companies[row.companyIndex].subcategories[row.subcatIndex].rows[row.rowIndex].unitLabel,
+                unitLabel: category.rows[row.rowIndex].unitLabel,
                 unitCp: row.unitCp,
                 qty: qty,
                 subtotal: subtotal,
@@ -322,19 +389,14 @@ const closeReceipt = () => {
 // Improved animation utilities
 const animateCollapse = (element, isCollapsing) => {
     if (isCollapsing) {
-        // Collapsing: set current height, then animate to 0
         element.style.maxHeight = element.scrollHeight + 'px';
         element.style.transition = 'none';
-        // Force reflow
         element.offsetHeight;
         element.style.transition = 'max-height 0.3s ease, opacity 0.2s ease';
         element.classList.add('collapsed');
     } else {
-        // Expanding: remove collapsed class and set height
         element.classList.remove('collapsed');
         element.style.maxHeight = element.scrollHeight + 'px';
-
-        // After animation completes, remove fixed height for responsiveness
         setTimeout(() => {
             if (!element.classList.contains('collapsed')) {
                 element.style.maxHeight = 'none';
@@ -343,81 +405,96 @@ const animateCollapse = (element, isCollapsing) => {
     }
 };
 
-const updateParentHeight = (element) => {
-    // Update all parent company content heights when categories change
-    const companyContent = element.closest('.company-content');
-    if (companyContent && !companyContent.classList.contains('collapsed')) {
-        setTimeout(() => {
-            companyContent.style.maxHeight = companyContent.scrollHeight + 'px';
+// Toggle functions for new hierarchy
+const toggleCity = (cityIndex) => {
+    state.cityCollapsed[cityIndex] = !state.cityCollapsed[cityIndex];
+    const cityContainer = document.querySelector(`[data-city="${cityIndex}"]`);
+    const content = cityContainer.querySelector('.city-content');
+    const toggle = cityContainer.querySelector('.city-toggle');
 
-            // After animation, remove fixed height for responsiveness
+    const isCollapsing = state.cityCollapsed[cityIndex];
+    toggle.classList.toggle('collapsed', isCollapsing);
+    animateCollapse(content, isCollapsing);
+};
+
+const toggleArea = (cityIndex, areaIndex) => {
+    const key = `${cityIndex}:${areaIndex}`;
+    state.areaCollapsed[key] = !state.areaCollapsed[key];
+    const areaContainer = document.querySelector(`[data-area="${key}"]`);
+    const content = areaContainer.querySelector('.area-content');
+    const toggle = areaContainer.querySelector('.area-toggle');
+
+    const isCollapsing = state.areaCollapsed[key];
+    toggle.classList.toggle('collapsed', isCollapsing);
+    animateCollapse(content, isCollapsing);
+
+    // Update parent city height
+    updateParentHeight(areaContainer, '.city-content');
+};
+
+const toggleCompany = (cityIndex, areaIndex, companyIndex) => {
+    const key = `${cityIndex}:${areaIndex}:${companyIndex}`;
+    state.companyCollapsed[key] = !state.companyCollapsed[key];
+    const companyContainer = document.querySelector(`[data-company="${key}"]`);
+    const content = companyContainer.querySelector('.company-content');
+    const toggle = companyContainer.querySelector('.company-toggle');
+
+    const isCollapsing = state.companyCollapsed[key];
+    toggle.classList.toggle('collapsed', isCollapsing);
+    animateCollapse(content, isCollapsing);
+
+    // Update parent heights
+    updateParentHeight(companyContainer, '.area-content');
+    updateParentHeight(companyContainer, '.city-content');
+};
+
+const toggleCategory = (cityIndex, areaIndex, companyIndex, subcatIndex) => {
+    const key = `${cityIndex}:${areaIndex}:${companyIndex}:${subcatIndex}`;
+    state.categoryCollapsed[key] = !state.categoryCollapsed[key];
+    const categoryContainer = document.querySelector(`[data-category="${key}"]`);
+    const content = categoryContainer.querySelector('.category-content');
+    const toggle = categoryContainer.querySelector('.category-toggle');
+
+    const isCollapsing = state.categoryCollapsed[key];
+    toggle.classList.toggle('collapsed', isCollapsing);
+    animateCollapse(content, isCollapsing);
+
+    // Update all parent heights
+    updateParentHeight(categoryContainer, '.company-content');
+    updateParentHeight(categoryContainer, '.area-content');
+    updateParentHeight(categoryContainer, '.city-content');
+};
+
+const updateParentHeight = (element, selector) => {
+    const parent = element.closest(selector);
+    if (parent && !parent.classList.contains('collapsed')) {
+        setTimeout(() => {
+            parent.style.maxHeight = parent.scrollHeight + 'px';
             setTimeout(() => {
-                if (!companyContent.classList.contains('collapsed')) {
-                    companyContent.style.maxHeight = 'none';
+                if (!parent.classList.contains('collapsed')) {
+                    parent.style.maxHeight = 'none';
                 }
             }, 300);
         }, 50);
     }
 };
 
-// Toggle company visibility
-const toggleCompany = (companyIndex) => {
-    state.companyCollapsed[companyIndex] = !state.companyCollapsed[companyIndex];
-
-    const companyContainer = document.querySelector(`[data-company="${companyIndex}"]`);
-    const content = companyContainer.querySelector('.company-content');
-    const toggle = companyContainer.querySelector('.company-toggle');
-
-    const isCollapsing = state.companyCollapsed[companyIndex];
-
-    if (isCollapsing) {
-        toggle.classList.add('collapsed');
-    } else {
-        toggle.classList.remove('collapsed');
-    }
-
-    animateCollapse(content, isCollapsing);
-};
-
-// Toggle category visibility
-const toggleCategory = (companyIndex, subcatIndex) => {
-    const key = `${companyIndex}:${subcatIndex}`;
-    state.categoryCollapsed[key] = !state.categoryCollapsed[key];
-
-    const categoryContainer = document.querySelector(`[data-category="${key}"]`);
-    const content = categoryContainer.querySelector('.category-content');
-    const toggle = categoryContainer.querySelector('.category-toggle');
-
-    const isCollapsing = state.categoryCollapsed[key];
-
-    if (isCollapsing) {
-        toggle.classList.add('collapsed');
-    } else {
-        toggle.classList.remove('collapsed');
-    }
-
-    animateCollapse(content, isCollapsing);
-    updateParentHeight(categoryContainer);
-};
-
 // Load data and initialize
 const loadData = async () => {
     try {
-        // Load both data and tags
         const [dataResponse, tagsResponse] = await Promise.all([
             fetch('data.json'),
             fetch('tags.json')
         ]);
 
-        companies = await dataResponse.json();
+        cities = await dataResponse.json();
         tags = await tagsResponse.json();
 
         buildCategoryFilter();
         render();
     } catch (error) {
         console.error('Error loading data:', error);
-        // Fallback to empty arrays/objects
-        companies = [];
+        cities = [];
         tags = {};
         render();
     }
@@ -425,13 +502,16 @@ const loadData = async () => {
 
 // Build category filter
 const buildCategoryFilter = () => {
-    // Clear existing options except "All categories"
     categoryFilter.innerHTML = '<option value="">All categories</option>';
 
     const allCategories = new Set();
-    companies.forEach(company => {
-        company.subcategories.forEach(subcat => {
-            allCategories.add(subcat.category);
+    cities.forEach(city => {
+        city.areas.forEach(area => {
+            area.companies.forEach(company => {
+                company.subcategories.forEach(subcat => {
+                    allCategories.add(subcat.category);
+                });
+            });
         });
     });
 
@@ -443,8 +523,8 @@ const buildCategoryFilter = () => {
     }
 };
 
-// Render tables
-const rowRefs = []; // { companyIndex, subcatIndex, rowIndex, qtyInput, subtotalCell, unitCp, tr, name, note, category, company }
+// Render tables with new hierarchy
+const rowRefs = [];
 const render = () => {
     itemsContainer.innerHTML = "";
     rowRefs.length = 0;
@@ -452,156 +532,219 @@ const render = () => {
     const searchTerm = (search.value || "").trim();
     const catFilter = categoryFilter.value || "";
 
-    companies.forEach((company, companyIndex) => {
-        // Check if this company has any visible items
-        let companyHasVisibleItems = false;
-        const visibleSubcategories = [];
+    cities.forEach((city, cityIndex) => {
+        let cityHasVisibleItems = false;
+        const visibleAreas = [];
 
-        company.subcategories.forEach((subcat, subcatIndex) => {
-            const filteredRows = subcat.rows.map((row, rowIndex) => {
-                const inCategory = !catFilter || catFilter === subcat.category;
+        city.areas.forEach((area, areaIndex) => {
+            let areaHasVisibleItems = false;
+            const visibleCompanies = [];
 
-                // Include tags in search
-                const tagLabels = (row.tags || []).map(tagKey => {
-                    const tagInfo = tags[tagKey];
-                    return tagInfo ? tagInfo.label : tagKey;
-                }).join(' ');
+            area.companies.forEach((company, companyIndex) => {
+                let companyHasVisibleItems = false;
+                const visibleSubcategories = [];
 
-                const haystack = `${row.name} ${row.notes ?? ""} ${subcat.category} ${company.company} ${tagLabels}`;
-                const matches = matchesSearch(searchTerm, haystack);
+                company.subcategories.forEach((subcat, subcatIndex) => {
+                    const filteredRows = subcat.rows.map((row, rowIndex) => {
+                        const inCategory = !catFilter || catFilter === subcat.category;
 
-                return { visible: inCategory && matches, row, rowIndex };
+                        const tagLabels = (row.tags || []).map(tagKey => {
+                            const tagInfo = tags[tagKey];
+                            return tagInfo ? tagInfo.label : tagKey;
+                        }).join(' ');
+
+                        const haystack = `${row.name} ${row.notes ?? ""} ${subcat.category} ${company.company} ${area.area} ${city.city} ${tagLabels}`;
+                        const matches = matchesSearch(searchTerm, haystack);
+
+                        return { visible: inCategory && matches, row, rowIndex };
+                    });
+
+                    const visibleCount = filteredRows.filter(r => r.visible).length;
+                    if (visibleCount > 0) {
+                        companyHasVisibleItems = true;
+                        areaHasVisibleItems = true;
+                        cityHasVisibleItems = true;
+                        visibleSubcategories.push({ subcat, subcatIndex, filteredRows, visibleCount });
+                    }
+                });
+
+                if (companyHasVisibleItems) {
+                    visibleCompanies.push({ company, companyIndex, visibleSubcategories });
+                }
             });
 
-            const visibleCount = filteredRows.filter(r => r.visible).length;
-            if (visibleCount > 0) {
-                companyHasVisibleItems = true;
-                visibleSubcategories.push({ subcat, subcatIndex, filteredRows, visibleCount });
+            if (areaHasVisibleItems) {
+                visibleAreas.push({ area, areaIndex, visibleCompanies });
             }
         });
 
-        if (!companyHasVisibleItems) return;
+        if (!cityHasVisibleItems) return;
 
-        // Create company container
-        const companyContainer = document.createElement('div');
-        companyContainer.className = 'company-container';
-        companyContainer.setAttribute('data-company', companyIndex);
+        // Create city container
+        const cityContainer = document.createElement('div');
+        cityContainer.className = 'city-container';
+        cityContainer.setAttribute('data-city', cityIndex);
 
-        // Company header with toggle
-        const isCompanyCollapsed = state.companyCollapsed[companyIndex] || false;
-        companyContainer.innerHTML = `
-      <div class="company-header">
-        <h1 class="company-title">${company.company}</h1>
-        <span class="company-toggle ${isCompanyCollapsed ? 'collapsed' : ''}">▼</span>
-      </div>
-      <div class="company-content ${isCompanyCollapsed ? 'collapsed' : ''}" style="max-height: ${isCompanyCollapsed ? '0' : 'none'}"></div>
-    `;
-
-        const companyHeader = companyContainer.querySelector('.company-header');
-        const companyContent = companyContainer.querySelector('.company-content');
-
-        // Add company toggle event
-        companyHeader.addEventListener('click', () => toggleCompany(companyIndex));
-
-        // Render each visible subcategory
-        visibleSubcategories.forEach(({ subcat, subcatIndex, filteredRows, visibleCount }) => {
-            const categoryKey = `${companyIndex}:${subcatIndex}`;
-            const isCategoryCollapsed = state.categoryCollapsed[categoryKey] || false;
-
-            // Create category container
-            const categoryContainer = document.createElement('div');
-            categoryContainer.setAttribute('data-category', categoryKey);
-
-            categoryContainer.innerHTML = `
-        <div class="category">
-          <div class="category-left">
-            <h2>${subcat.category}</h2>
-            <span class="badge">${visibleCount} item${visibleCount === 1 ? "" : "s"}</span>
-          </div>
-          <span class="category-toggle ${isCategoryCollapsed ? 'collapsed' : ''}">▼</span>
-        </div>
-        <div class="category-content ${isCategoryCollapsed ? 'collapsed' : ''}" style="max-height: ${isCategoryCollapsed ? '0' : 'none'}">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 28%;">Item</th>
-                <th style="width: 22%;">Unit price (as given)</th>
-                <th class="right" style="width: 12%;">Unit (cp)</th>
-                <th style="width: 24%;">Notes</th>
-                <th class="right" style="width: 14%;">Subtotal (cp)</th>
-                <th class="right qty" style="width: 10%;">Qty</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-            <tfoot>
-              <tr>
-                <td colspan="4" class="right"><strong>Category total (cp)</strong></td>
-                <td class="right"><strong class="catTotal">0</strong></td>
-                <td></td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      `;
-
-            const categoryHeader = categoryContainer.querySelector('.category');
-            const categoryContent = categoryContainer.querySelector('.category-content');
-            const tbody = categoryContainer.querySelector('tbody');
-            const catTotalCell = categoryContainer.querySelector('.catTotal');
-
-            // Add category toggle event
-            categoryHeader.addEventListener('click', () => toggleCategory(companyIndex, subcatIndex));
-
-            filteredRows.forEach(({ visible, row, rowIndex }) => {
-                if (!visible) return;
-                const tr = document.createElement('tr');
-
-                const id = `${companyIndex}:${subcatIndex}:${rowIndex}`;
-                const qtyVal = state.qty[id] ?? 0;
-
-                const tagsHtml = renderTags(row.tags);
-                const notesWithTags = row.notes ? `${row.notes}${tagsHtml}` : tagsHtml;
-
-                tr.innerHTML = `
-          <td>${row.name}</td>
-          <td class="note">${row.unitLabel}</td>
-          <td class="right">${fmtCp(row.unitCp)}</td>
-          <td class="note">${notesWithTags}</td>
-          <td class="right"><span class="subtotal">0</span></td>
-          <td class="right qty"><input type="number" min="0" step="1" value="${qtyVal}" inputmode="numeric" /></td>
+        const isCityCollapsed = state.cityCollapsed[cityIndex] || false;
+        cityContainer.innerHTML = `
+            <div class="city-header">
+                <h1 class="city-title">${city.city}</h1>
+                <span class="city-toggle ${isCityCollapsed ? 'collapsed' : ''}">▼</span>
+            </div>
+            <div class="city-content ${isCityCollapsed ? 'collapsed' : ''}" style="max-height: ${isCityCollapsed ? '0' : 'none'}"></div>
         `;
 
-                const qtyInput = tr.querySelector('input');
-                const subtotalCell = tr.querySelector('.subtotal');
+        const cityHeader = cityContainer.querySelector('.city-header');
+        const cityContent = cityContainer.querySelector('.city-content');
 
-                tbody.appendChild(tr);
-                rowRefs.push({
-                    companyIndex,
-                    subcatIndex,
-                    rowIndex,
-                    qtyInput,
-                    subtotalCell,
-                    unitCp: row.unitCp,
-                    tr,
-                    name: row.name,
-                    note: row.notes || "",
-                    category: subcat.category,
-                    company: company.company,
-                    catTotalCell
+        cityHeader.addEventListener('click', () => toggleCity(cityIndex));
+
+        // Render areas
+        visibleAreas.forEach(({ area, areaIndex, visibleCompanies }) => {
+            const areaContainer = document.createElement('div');
+            areaContainer.className = 'area-container';
+            const areaKey = `${cityIndex}:${areaIndex}`;
+            areaContainer.setAttribute('data-area', areaKey);
+
+            const isAreaCollapsed = state.areaCollapsed[areaKey] || false;
+            areaContainer.innerHTML = `
+                <div class="area-header">
+                    <h2 class="area-title">${area.area}</h2>
+                    <span class="area-toggle ${isAreaCollapsed ? 'collapsed' : ''}">▼</span>
+                </div>
+                <div class="area-content ${isAreaCollapsed ? 'collapsed' : ''}" style="max-height: ${isAreaCollapsed ? '0' : 'none'}"></div>
+            `;
+
+            const areaHeader = areaContainer.querySelector('.area-header');
+            const areaContent = areaContainer.querySelector('.area-content');
+
+            areaHeader.addEventListener('click', () => toggleArea(cityIndex, areaIndex));
+
+            // Render companies
+            visibleCompanies.forEach(({ company, companyIndex, visibleSubcategories }) => {
+                const companyContainer = document.createElement('div');
+                companyContainer.className = 'company-container';
+                const companyKey = `${cityIndex}:${areaIndex}:${companyIndex}`;
+                companyContainer.setAttribute('data-company', companyKey);
+
+                const isCompanyCollapsed = state.companyCollapsed[companyKey] || false;
+                companyContainer.innerHTML = `
+                    <div class="company-header">
+                        <h3 class="company-title">${company.company}</h3>
+                        <span class="company-toggle ${isCompanyCollapsed ? 'collapsed' : ''}">▼</span>
+                    </div>
+                    <div class="company-content ${isCompanyCollapsed ? 'collapsed' : ''}" style="max-height: ${isCompanyCollapsed ? '0' : 'none'}"></div>
+                `;
+
+                const companyHeader = companyContainer.querySelector('.company-header');
+                const companyContent = companyContainer.querySelector('.company-content');
+
+                companyHeader.addEventListener('click', () => toggleCompany(cityIndex, areaIndex, companyIndex));
+
+                // Render categories
+                visibleSubcategories.forEach(({ subcat, subcatIndex, filteredRows, visibleCount }) => {
+                    const categoryKey = `${cityIndex}:${areaIndex}:${companyIndex}:${subcatIndex}`;
+                    const isCategoryCollapsed = state.categoryCollapsed[categoryKey] || false;
+
+                    const categoryContainer = document.createElement('div');
+                    categoryContainer.setAttribute('data-category', categoryKey);
+
+                    categoryContainer.innerHTML = `
+                        <div class="category">
+                            <div class="category-left">
+                                <h4>${subcat.category}</h4>
+                                <span class="badge">${visibleCount} item${visibleCount === 1 ? "" : "s"}</span>
+                            </div>
+                            <span class="category-toggle ${isCategoryCollapsed ? 'collapsed' : ''}">▼</span>
+                        </div>
+                        <div class="category-content ${isCategoryCollapsed ? 'collapsed' : ''}" style="max-height: ${isCategoryCollapsed ? '0' : 'none'}">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width: 28%;">Item</th>
+                                        <th style="width: 22%;">Unit price (as given)</th>
+                                        <th class="right" style="width: 12%;">Unit (cp)</th>
+                                        <th style="width: 24%;">Notes</th>
+                                        <th class="right" style="width: 14%;">Subtotal (cp)</th>
+                                        <th class="right qty" style="width: 10%;">Qty</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="4" class="right"><strong>Category total (cp)</strong></td>
+                                        <td class="right"><strong class="catTotal">0</strong></td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    `;
+
+                    const categoryHeader = categoryContainer.querySelector('.category');
+                    const tbody = categoryContainer.querySelector('tbody');
+                    const catTotalCell = categoryContainer.querySelector('.catTotal');
+
+                    categoryHeader.addEventListener('click', () => toggleCategory(cityIndex, areaIndex, companyIndex, subcatIndex));
+
+                    filteredRows.forEach(({ visible, row, rowIndex }) => {
+                        if (!visible) return;
+                        const tr = document.createElement('tr');
+
+                        const id = `${cityIndex}:${areaIndex}:${companyIndex}:${subcatIndex}:${rowIndex}`;
+                        const qtyVal = state.qty[id] ?? 0;
+
+                        const tagsHtml = renderTags(row.tags);
+                        const notesWithTags = row.notes ? `${row.notes}${tagsHtml}` : tagsHtml;
+
+                        tr.innerHTML = `
+                            <td>${row.name}</td>
+                            <td class="note">${row.unitLabel}</td>
+                            <td class="right">${fmtCp(row.unitCp)}</td>
+                            <td class="note">${notesWithTags}</td>
+                            <td class="right"><span class="subtotal">0</span></td>
+                            <td class="right qty"><input type="number" min="0" step="1" value="${qtyVal}" inputmode="numeric" /></td>
+                        `;
+
+                        const qtyInput = tr.querySelector('input');
+                        const subtotalCell = tr.querySelector('.subtotal');
+
+                        tbody.appendChild(tr);
+                        rowRefs.push({
+                            cityIndex,
+                            areaIndex,
+                            companyIndex,
+                            subcatIndex,
+                            rowIndex,
+                            qtyInput,
+                            subtotalCell,
+                            unitCp: row.unitCp,
+                            tr,
+                            name: row.name,
+                            note: row.notes || "",
+                            category: subcat.category,
+                            company: company.company,
+                            catTotalCell
+                        });
+
+                        qtyInput.addEventListener('input', () => {
+                            const clean = Math.max(0, Math.floor(Number(qtyInput.value || 0)));
+                            qtyInput.value = clean;
+                            state.qty[id] = clean;
+                            updateTotals();
+                        });
+                    });
+
+                    companyContent.appendChild(categoryContainer);
                 });
 
-                qtyInput.addEventListener('input', () => {
-                    const clean = Math.max(0, Math.floor(Number(qtyInput.value || 0)));
-                    qtyInput.value = clean;
-                    state.qty[id] = clean;
-                    updateTotals();
-                });
+                areaContent.appendChild(companyContainer);
             });
 
-            companyContent.appendChild(categoryContainer);
+            cityContent.appendChild(areaContainer);
         });
 
-        itemsContainer.appendChild(companyContainer);
+        itemsContainer.appendChild(cityContainer);
     });
 
     updateTotals();
@@ -616,14 +759,13 @@ const computeSpent = () => {
         row.subtotalCell.textContent = fmtCp(sub);
         spent += sub;
 
-        const catName = companies[row.companyIndex].subcategories[row.subcatIndex].category;
+        const catName = cities[row.cityIndex].areas[row.areaIndex].companies[row.companyIndex].subcategories[row.subcatIndex].category;
         catTotals[catName] = (catTotals[catName] || 0) + sub;
     }
-    // Write category totals
-    // We have one catTotalCell per table, so set the total for the last encountered cell in each category table
+
     const tableCatTotals = {};
     for (const ref of rowRefs) {
-        const catName = companies[ref.companyIndex].subcategories[ref.subcatIndex].category;
+        const catName = cities[ref.cityIndex].areas[ref.areaIndex].companies[ref.companyIndex].subcategories[ref.subcatIndex].category;
         tableCatTotals[catName] = tableCatTotals[catName] || { cell: ref.catTotalCell, total: 0 };
         tableCatTotals[catName].total = catTotals[catName];
     }
@@ -638,7 +780,6 @@ const updateTotals = () => {
     const startCp = coinsToCp({ pp: startPP.value, gp: startGP.value, sp: startSP.value, cp: startCP.value });
     const remain = startCp - spentCp;
 
-    // Spent breakdown
     const s = cpToCoins(spentCp);
     spentPP.textContent = s.pp.toLocaleString();
     spentGP.textContent = s.gp.toLocaleString();
@@ -646,7 +787,6 @@ const updateTotals = () => {
     spentCP.textContent = s.cp.toLocaleString();
     spentCpExact.textContent = `${fmtCp(spentCp)} cp`;
 
-    // Remaining breakdown
     const r = cpToCoins(remain);
     remainPP.textContent = r.pp.toLocaleString();
     remainGP.textContent = r.gp.toLocaleString();
@@ -655,6 +795,51 @@ const updateTotals = () => {
     remainCpExact.textContent = `${fmtCp(remain)} cp`;
 
     setRemainChipClasses(remain);
+};
+
+// Admin Panel Functions
+const showAdminLogin = () => {
+    adminLoginModal.style.display = 'block';
+    adminPassword.focus();
+};
+
+const hideAdminLogin = () => {
+    adminLoginModal.style.display = 'none';
+    adminPassword.value = '';
+    adminLoginError.textContent = '';
+};
+
+const showAdminPanel = () => {
+    adminPanelModal.style.display = 'block';
+    populateAdminPanel();
+};
+
+const hideAdminPanel = () => {
+    adminPanelModal.style.display = 'none';
+};
+
+const populateAdminPanel = () => {
+    if (window.adminManager) {
+        window.adminManager.init(cities, tags);
+    }
+};
+
+const adminLogin = async (e) => {
+    e.preventDefault();
+    const password = adminPassword.value;
+
+    if (await verifyAdminPassword(password)) {
+        isAdminLoggedIn = true;
+        hideAdminLogin();
+        showAdminPanel();
+    } else {
+        adminLoginError.textContent = 'Invalid password';
+    }
+};
+
+const adminLogout = () => {
+    isAdminLoggedIn = false;
+    hideAdminPanel();
 };
 
 // Events
@@ -683,10 +868,20 @@ resetAll.addEventListener('click', () => {
     customerName.value = 'AkiAuri';
     setStartTotalBadge();
     state.qty = {};
+    state.cityCollapsed = {};
+    state.areaCollapsed = {};
     state.companyCollapsed = {};
     state.categoryCollapsed = {};
     render();
 });
+
+// Admin events
+adminBtn.addEventListener('click', showAdminLogin);
+closeAdminLogin.addEventListener('click', hideAdminLogin);
+closeAdminPanel.addEventListener('click', hideAdminPanel);
+cancelAdminLogin.addEventListener('click', hideAdminLogin);
+adminLoginForm.addEventListener('submit', adminLogin);
+document.getElementById('adminLogout').addEventListener('click', adminLogout);
 
 // Receipt events
 generateReceiptBtn.addEventListener('click', generateReceipt);
@@ -695,17 +890,34 @@ closeReceiptBtnFooter.addEventListener('click', closeReceipt);
 printReceiptBtn.addEventListener('click', printReceipt);
 copyReceiptBtn.addEventListener('click', copyReceiptToClipboard);
 
-// Close modal when clicking outside
+// Modal events
 receiptModal.addEventListener('click', (e) => {
-    if (e.target === receiptModal) {
-        closeReceipt();
+    if (e.target === receiptModal) closeReceipt();
+});
+adminLoginModal.addEventListener('click', (e) => {
+    if (e.target === adminLoginModal) hideAdminLogin();
+});
+adminPanelModal.addEventListener('click', (e) => {
+    if (e.target === adminPanelModal) hideAdminPanel();
+});
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        if (receiptModal.style.display === 'block') closeReceipt();
+        if (adminLoginModal.style.display === 'block') hideAdminLogin();
+        if (adminPanelModal.style.display === 'block') hideAdminPanel();
     }
 });
 
-// Close modal with Escape key
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && receiptModal.style.display === 'block') {
-        closeReceipt();
+// Admin tab switching
+document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('admin-tab')) {
+        document.querySelectorAll('.admin-tab').forEach(tab => tab.classList.remove('active'));
+        document.querySelectorAll('.admin-tab-content').forEach(content => content.classList.remove('active'));
+
+        e.target.classList.add('active');
+        const tabName = e.target.dataset.tab;
+        document.getElementById(tabName + 'Tab').classList.add('active');
     }
 });
 
@@ -720,11 +932,13 @@ saveBtn.addEventListener('click', () => {
         },
         customerName: customerName.value,
         qty: {},
+        cityCollapsed: state.cityCollapsed,
+        areaCollapsed: state.areaCollapsed,
         companyCollapsed: state.companyCollapsed,
         categoryCollapsed: state.categoryCollapsed,
     };
     for (const r of rowRefs) {
-        const id = `${r.companyIndex}:${r.subcatIndex}:${r.rowIndex}`;
+        const id = `${r.cityIndex}:${r.areaIndex}:${r.companyIndex}:${r.subcatIndex}:${r.rowIndex}`;
         data.qty[id] = Number(r.qtyInput.value||0);
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -748,6 +962,8 @@ loadBtn.addEventListener('click', () => {
     setStartTotalBadge();
 
     state.qty = data.qty || {};
+    state.cityCollapsed = data.cityCollapsed || {};
+    state.areaCollapsed = data.areaCollapsed || {};
     state.companyCollapsed = data.companyCollapsed || {};
     state.categoryCollapsed = data.categoryCollapsed || {};
     render();

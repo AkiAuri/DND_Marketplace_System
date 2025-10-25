@@ -1,340 +1,113 @@
 [
   {
-    "company": "Hitman Solutions Ltd.",
-    "subcategories": [
+    "city": "Shadowhaven",
+    "areas": [
       {
-        "category": "Equipment & Gear",
-        "rows": [
-          { "name": "ICA 19 Silverballer – Pistol", "unitLabel": "5 gp + 2 gp black market fee", "unitCp": 700, "notes": "(1d4+1 no bonus)", "tags": ["weapon"] },
-          { "name": "Covert Listening Device (per device)", "unitLabel": "2 gp + 3 sp market fee", "unitCp": 230, "notes": "Mic/Transceiver/Earpiece; fee is per device", "tags": ["surveillance", "tool"] },
-          { "name": "Emetic/Sedative Pill (slow)", "unitLabel": "1 gp per pill", "unitCp": 100, "notes": "Slow acting pharma", "tags": ["consumable", "chemical"] },
-          { "name": "Emetic/Sedative Pill (fast)", "unitLabel": "20 gp per pill", "unitCp": 2000, "notes": "Fast acting", "tags": ["consumable", "chemical"] },
-          { "name": "Taser", "unitLabel": "5 sp + 1 sp market fee", "unitCp": 60, "notes": "", "tags": ["weapon", "tool"] },
-          { "name": "Lockpick Set (Thieves' Tools)", "unitLabel": "25 gp", "unitCp": 2500, "notes": "", "tags": ["tool"] },
-          { "name": "Potassium Perchlorate (per 100 g)", "unitLabel": "1 gp + 1 sp market fee", "unitCp": 110, "notes": "Price per 100 g", "tags": ["chemical"] },
-          { "name": "Fine Aluminum Powder (per 100 g)", "unitLabel": "6 sp", "unitCp": 60, "notes": "Price per 100 g (specialty store)", "tags": ["chemical"] },
-          { "name": "Mosin-Jezail upgrade (catnip-colored laser)", "unitLabel": "10 gp", "unitCp": 1000, "notes": "", "tags": ["upgrade", "weapon"] }
+        "area": "Underground District",
+        "companies": [
+          {
+            "company": "Hitman Solutions Ltd.",
+            "subcategories": [
+              {
+                "category": "Equipment & Gear",
+                "rows": [
+                  { "name": "ICA 19 Silverballer – Pistol", "unitLabel": "5 gp + 2 gp black market fee", "unitCp": 700, "notes": "(1d4+1 no bonus)", "tags": ["weapon"] },
+                  { "name": "Covert Listening Device (per device)", "unitLabel": "2 gp + 3 sp market fee", "unitCp": 230, "notes": "Mic/Transceiver/Earpiece; fee is per device", "tags": ["surveillance", "tool"] },
+                  { "name": "Emetic/Sedative Pill (slow)", "unitLabel": "1 gp per pill", "unitCp": 100, "notes": "Slow acting pharma", "tags": ["consumable", "chemical"] },
+                  { "name": "Emetic/Sedative Pill (fast)", "unitLabel": "20 gp per pill", "unitCp": 2000, "notes": "Fast acting", "tags": ["consumable", "chemical"] },
+                  { "name": "Taser", "unitLabel": "5 sp + 1 sp market fee", "unitCp": 60, "notes": "", "tags": ["weapon", "tool"] },
+                  { "name": "Lockpick Set (Thieves' Tools)", "unitLabel": "25 gp", "unitCp": 2500, "notes": "", "tags": ["tool"] },
+                  { "name": "Potassium Perchlorate (per 100 g)", "unitLabel": "1 gp + 1 sp market fee", "unitCp": 110, "notes": "Price per 100 g", "tags": ["chemical"] },
+                  { "name": "Fine Aluminum Powder (per 100 g)", "unitLabel": "6 sp", "unitCp": 60, "notes": "Price per 100 g (specialty store)", "tags": ["chemical"] },
+                  { "name": "Mosin-Jezail upgrade (catnip-colored laser)", "unitLabel": "10 gp", "unitCp": 1000, "notes": "", "tags": ["upgrade", "weapon"] }
+                ]
+              },
+              {
+                "category": "Professional Services",
+                "rows": [
+                  { "name": "Contractor day rate", "unitLabel": "1 gp + 5 sp hazard pay = 1.5 gp/day", "unitCp": 150, "notes": "Plus expenses (variable)", "tags": ["service"] }
+                ]
+              }
+            ]
+          }
         ]
       }
     ]
   },
   {
-    "company": "Baker's Paradise Supply Co.",
-    "subcategories": [
+    "city": "Artisan Quarter",
+    "areas": [
       {
-        "category": "Educational Materials",
-        "rows": [
+        "area": "Commercial District",
+        "companies": [
           {
-            "name": "Books to bake better",
-            "unitLabel": "2 sp each",
-            "unitCp": 20,
-            "notes": "Toward Cook's Tools expertise?",
-            "tags": [
-              "educational",
-              "consumable"
-            ]
-          }
-        ]
-      },
-      {
-        "category": "Commercial Ovens & Heating",
-        "rows": [
-          {
-            "name": "Double Bake Oven",
-            "unitLabel": "25 gp",
-            "unitCp": 2500,
-            "notes": "",
-            "tags": [
-              "oven"
-            ]
-          },
-          {
-            "name": "Deck Oven",
-            "unitLabel": "135 gp",
-            "unitCp": 13500,
-            "notes": "",
-            "tags": [
-              "oven"
-            ]
-          },
-          {
-            "name": "Proofing Cabinet",
-            "unitLabel": "23 gp",
-            "unitCp": 2300,
-            "notes": "",
-            "tags": [
-              "oven",
-              "storage"
-            ]
-          }
-        ]
-      },
-      {
-        "category": "Mixing & Preparation Equipment",
-        "rows": [
-          {
-            "name": "Planetary Mixer",
-            "unitLabel": "15 gp",
-            "unitCp": 1500,
-            "notes": "",
-            "tags": [
-              "mixer"
-            ]
-          },
-          {
-            "name": "Spiral Mixer",
-            "unitLabel": "10 gp",
-            "unitCp": 1000,
-            "notes": "",
-            "tags": [
-              "mixer"
-            ]
-          },
-          {
-            "name": "Dough Sheeter (small)",
-            "unitLabel": "5 gp",
-            "unitCp": 500,
-            "notes": "",
-            "tags": [
-              "processing",
-              "tool"
-            ]
-          },
-          {
-            "name": "Divider/Rounder",
-            "unitLabel": "101 gp",
-            "unitCp": 10100,
-            "notes": "",
-            "tags": [
-              "processing",
-              "tool"
-            ]
-          }
-        ]
-      },
-      {
-        "category": "Storage & Display",
-        "rows": [
-          {
-            "name": "Refrigerated Display Case",
-            "unitLabel": "44 gp",
-            "unitCp": 4400,
-            "notes": "",
-            "tags": [
-              "storage"
-            ]
-          },
-          {
-            "name": "Dough Retarder",
-            "unitLabel": "71 gp",
-            "unitCp": 7100,
-            "notes": "",
-            "tags": [
-              "storage"
-            ]
-          },
-          {
-            "name": "Display Case",
-            "unitLabel": "1 gp",
-            "unitCp": 100,
-            "notes": "",
-            "tags": [
-              "storage"
-            ]
-          }
-        ]
-      },
-      {
-        "category": "Work Surfaces & Furniture",
-        "rows": [
-          {
-            "name": "Stainless Steel Worktable (5 ft)",
-            "unitLabel": "1 gp",
-            "unitCp": 100,
-            "notes": "",
-            "tags": [
-              "furniture"
-            ]
-          },
-          {
-            "name": "Bun Rack Frame",
-            "unitLabel": "1 gp/frame",
-            "unitCp": 100,
-            "notes": "",
-            "tags": [
-              "furniture",
-              "storage"
-            ]
-          },
-          {
-            "name": "Bun Rack Shelves (pack of 10)",
-            "unitLabel": "1 gp/10 shelves",
-            "unitCp": 100,
-            "notes": "Qty in packs of 10",
-            "tags": [
-              "furniture",
-              "storage"
-            ]
-          },
-          {
-            "name": "Shelving",
-            "unitLabel": "1 gp",
-            "unitCp": 100,
-            "notes": "",
-            "tags": [
-              "furniture",
-              "storage"
-            ]
-          },
-          {
-            "name": "Cooling Rack",
-            "unitLabel": "1 sp",
-            "unitCp": 10,
-            "notes": "",
-            "tags": [
-              "furniture",
-              "smallware"
-            ]
-          }
-        ]
-      },
-      {
-        "category": "Processing & Finishing Tools",
-        "rows": [
-          {
-            "name": "Bread Slicer",
-            "unitLabel": "7 sp",
-            "unitCp": 70,
-            "notes": "",
-            "tags": [
-              "processing",
-              "tool"
-            ]
-          },
-          {
-            "name": "Commercial Scales",
-            "unitLabel": "5 gp",
-            "unitCp": 500,
-            "notes": "",
-            "tags": [
-              "processing",
-              "tool"
-            ]
-          }
-        ]
-      },
-      {
-        "category": "Bakeware & Small Tools",
-        "rows": [
-          {
-            "name": "Baking Pan or Tray",
-            "unitLabel": "2 sp",
-            "unitCp": 20,
-            "notes": "",
-            "tags": [
-              "smallware"
-            ]
-          },
-          {
-            "name": "Mixing Bowls",
-            "unitLabel": "1 sp",
-            "unitCp": 10,
-            "notes": "",
-            "tags": [
-              "smallware"
-            ]
-          },
-          {
-            "name": "Utensils (set of 50 of any one)",
-            "unitLabel": "2 sp/set",
-            "unitCp": 20,
-            "notes": "Per set of 50",
-            "tags": [
-              "smallware"
-            ]
-          },
-          {
-            "name": "Piping bags and tips",
-            "unitLabel": "2 sp",
-            "unitCp": 20,
-            "notes": "",
-            "tags": [
-              "smallware"
-            ]
-          }
-        ]
-      },
-      {
-        "category": "Ventilation & Sanitation",
-        "rows": [
-          {
-            "name": "Ventilation Hood",
-            "unitLabel": "1 gp",
-            "unitCp": 100,
-            "notes": "",
-            "tags": [
-              "sanitation"
-            ]
-          },
-          {
-            "name": "Handwashing or 3-Compartment Sink",
-            "unitLabel": "4 gp",
-            "unitCp": 400,
-            "notes": "",
-            "tags": [
-              "sanitation"
-            ]
-          },
-          {
-            "name": "Commercial Dishwasher",
-            "unitLabel": "60 gp",
-            "unitCp": 6000,
-            "notes": "",
-            "tags": [
-              "sanitation"
-            ]
-          }
-        ]
-      },
-      {
-        "category": "Professional Services",
-        "rows": [
-          { "name": "Contractor day rate", "unitLabel": "1 gp + 5 sp hazard pay = 1.5 gp/day", "unitCp": 150, "notes": "Plus expenses (variable)", "tags": ["service"] }
-        ]
-      }
-    ]
-  },
-  {
-    "company": "Test Addition",
-    "subcategories": [
-      {
-        "category": "Test Category",
-        "rows": [
-          {
-            "name": "Test 1",
-            "unitLabel": "1 gp",
-            "unitCp": 100,
-            "notes": "Testing Tags",
-            "tags": [
-              "weapon"
-            ]
-          },
-          {
-            "name": "Test 2",
-            "unitLabel": "2 gp",
-            "unitCp": 200,
-            "notes": "Testing Names",
-            "tags": [
-              "storage"
-            ]
-          },
-          {
-            "name": "Test C",
-            "unitLabel": "3 gp",
-            "unitCp": 300,
-            "notes": "",
-            "tags": [
-              "service"
+            "company": "Baker's Paradise Supply Co.",
+            "subcategories": [
+              {
+                "category": "Educational Materials",
+                "rows": [
+                  { "name": "Books to bake better", "unitLabel": "2 sp each", "unitCp": 20, "notes": "Toward Cook's Tools expertise?", "tags": ["educational", "consumable"] }
+                ]
+              },
+              {
+                "category": "Commercial Ovens & Heating",
+                "rows": [
+                  { "name": "Double Bake Oven", "unitLabel": "25 gp", "unitCp": 2500, "notes": "", "tags": ["oven"] },
+                  { "name": "Deck Oven", "unitLabel": "135 gp", "unitCp": 13500, "notes": "", "tags": ["oven"] },
+                  { "name": "Proofing Cabinet", "unitLabel": "23 gp", "unitCp": 2300, "notes": "", "tags": ["oven", "storage"] }
+                ]
+              },
+              {
+                "category": "Mixing & Preparation Equipment",
+                "rows": [
+                  { "name": "Planetary Mixer", "unitLabel": "15 gp", "unitCp": 1500, "notes": "", "tags": ["mixer"] },
+                  { "name": "Spiral Mixer", "unitLabel": "10 gp", "unitCp": 1000, "notes": "", "tags": ["mixer"] },
+                  { "name": "Dough Sheeter (small)", "unitLabel": "5 gp", "unitCp": 500, "notes": "", "tags": ["processing", "tool"] },
+                  { "name": "Divider/Rounder", "unitLabel": "101 gp", "unitCp": 10100, "notes": "", "tags": ["processing", "tool"] }
+                ]
+              },
+              {
+                "category": "Storage & Display",
+                "rows": [
+                  { "name": "Refrigerated Display Case", "unitLabel": "44 gp", "unitCp": 4400, "notes": "", "tags": ["storage"] },
+                  { "name": "Dough Retarder", "unitLabel": "71 gp", "unitCp": 7100, "notes": "", "tags": ["storage"] },
+                  { "name": "Display Case", "unitLabel": "1 gp", "unitCp": 100, "notes": "", "tags": ["storage"] }
+                ]
+              },
+              {
+                "category": "Work Surfaces & Furniture",
+                "rows": [
+                  { "name": "Stainless Steel Worktable (5 ft)", "unitLabel": "1 gp", "unitCp": 100, "notes": "", "tags": ["furniture"] },
+                  { "name": "Bun Rack Frame", "unitLabel": "1 gp/frame", "unitCp": 100, "notes": "", "tags": ["furniture", "storage"] },
+                  { "name": "Bun Rack Shelves (pack of 10)", "unitLabel": "1 gp/10 shelves", "unitCp": 100, "notes": "Qty in packs of 10", "tags": ["furniture", "storage"] },
+                  { "name": "Shelving", "unitLabel": "1 gp", "unitCp": 100, "notes": "", "tags": ["furniture", "storage"] },
+                  { "name": "Cooling Rack", "unitLabel": "1 sp", "unitCp": 10, "notes": "", "tags": ["furniture", "smallware"] }
+                ]
+              },
+              {
+                "category": "Processing & Finishing Tools",
+                "rows": [
+                  { "name": "Bread Slicer", "unitLabel": "7 sp", "unitCp": 70, "notes": "", "tags": ["processing", "tool"] },
+                  { "name": "Commercial Scales", "unitLabel": "5 gp", "unitCp": 500, "notes": "", "tags": ["processing", "tool"] }
+                ]
+              },
+              {
+                "category": "Bakeware & Small Tools",
+                "rows": [
+                  { "name": "Baking Pan or Tray", "unitLabel": "2 sp", "unitCp": 20, "notes": "", "tags": ["smallware"] },
+                  { "name": "Mixing Bowls", "unitLabel": "1 sp", "unitCp": 10, "notes": "", "tags": ["smallware"] },
+                  { "name": "Utensils (set of 50 of any one)", "unitLabel": "2 sp/set", "unitCp": 20, "notes": "Per set of 50", "tags": ["smallware"] },
+                  { "name": "Piping bags and tips", "unitLabel": "2 sp", "unitCp": 20, "notes": "", "tags": ["smallware"] }
+                ]
+              },
+              {
+                "category": "Ventilation & Sanitation",
+                "rows": [
+                  { "name": "Ventilation Hood", "unitLabel": "1 gp", "unitCp": 100, "notes": "", "tags": ["sanitation"] },
+                  { "name": "Handwashing or 3-Compartment Sink", "unitLabel": "4 gp", "unitCp": 400, "notes": "", "tags": ["sanitation"] },
+                  { "name": "Commercial Dishwasher", "unitLabel": "60 gp", "unitCp": 6000, "notes": "", "tags": ["sanitation"] }
+                ]
+              }
             ]
           }
         ]

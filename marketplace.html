@@ -2,13 +2,16 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <title>Foundry Marketplace</title>
+    <title>Foundry Online Marketplace</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="wrap">
-    <h1>Dollistan Co.</h1>
+    <div class="header">
+        <h1>Dollistan Co.</h1>
+        <button id="adminBtn" class="admin-btn">Admin</button>
+    </div>
     <p class="subtle">Enter a quantity for any line item. Totals auto-update and deduct from your starting coins.</p>
 
     <div class="panel">
@@ -88,6 +91,63 @@
     </p>
 </div>
 
+<!-- Replace the admin panel modal content with this -->
+<div id="adminPanelModal" class="modal">
+    <div class="modal-content admin-modal">
+        <div class="modal-header">
+            <h2>Admin Panel</h2>
+            <button class="modal-close" id="closeAdminPanel">&times;</button>
+        </div>
+        <div class="admin-panel-container">
+            <div class="admin-tabs">
+                <button class="admin-tab active" data-tab="data">Manage Data</button>
+                <button class="admin-tab" data-tab="tags">Manage Tags</button>
+            </div>
+
+            <div id="dataTab" class="admin-tab-content active">
+                <h3>Data Management</h3>
+                <div class="admin-actions">
+                    <button id="addCity" class="admin-action-btn">Add City</button>
+                    <button id="addArea" class="admin-action-btn" disabled>Add Area</button>
+                    <button id="addCompany" class="admin-action-btn" disabled>Add Company</button>
+                    <button id="addCategory" class="admin-action-btn" disabled>Add Category</button>
+                    <button id="addItem" class="admin-action-btn" disabled>Add Item</button>
+                </div>
+
+                <!-- Hierarchy Navigation -->
+                <div class="hierarchy-section">
+                    <h4>Navigation:</h4>
+                    <div id="hierarchyContainer" class="hierarchy-container">
+                        <!-- Hierarchy will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Data Structure Display -->
+                <div class="data-section">
+                    <h4>Data Structure:</h4>
+                    <div id="dataStructure" class="data-display">
+                        <!-- Data structure will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="tagsTab" class="admin-tab-content">
+                <h3>Tags Management</h3>
+                <div class="admin-actions">
+                    <button id="addTag" class="admin-action-btn">Add Tag</button>
+                </div>
+                <div id="adminTagsList" class="data-display">
+                    <!-- Tags list will be populated here -->
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="saveChanges" class="receipt-btn">Save Changes</button>
+            <button id="adminLogout" class="ghost">Logout</button>
+        </div>
+    </div>
+</div>
+
 <!-- Receipt Modal -->
 <div id="receiptModal" class="modal">
     <div class="modal-content">
@@ -135,6 +195,7 @@
     </table>
 </template>
 
+<script src="admin.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
